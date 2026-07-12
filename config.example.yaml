@@ -1,0 +1,33 @@
+# Example configuration. Copy to config.yaml and edit.
+sources:
+  - type: uptime
+    urls:
+      - https://example.com
+      - https://httpbin.org/status/200
+    timeout: 10.0
+
+channels:
+  # console is always available; add email to actually send mail.
+  # - type: email
+  #   host: smtp.gmail.com
+  #   port: 587
+  #   user: you@gmail.com
+  #   password: ${SMTP_PASSWORD}   # keep real secrets in .env, not here
+  #   sender: you@gmail.com
+  #   recipients: [ops@yourcompany.com]
+
+rules:
+  - id: site-down
+    source: uptime
+    operator: lt          # status code below 200 means our poll failed
+    threshold: 200
+    cooldown_seconds: 1800
+    channels: [console]
+
+  - id: server-error
+    source: uptime
+    operator: gte         # 5xx
+    threshold: 500
+    cooldown_seconds: 1800
+    channels: [console]
+    quiet_hours: [22, 7]  # UTC; suppress overnight
